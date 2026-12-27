@@ -1,0 +1,1191 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #0c0d10;
+  --surface: #181a20;
+  --foreground: #f1f3f5;
+  --muted: #a9b0ba;
+  --line: #ffffff1f;
+  --accent: #3ddc97;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Very large monitors: everything grows a little, so the page does not look lost. */
+@media (min-width: 137.5rem) {
+  html {
+    font-size: 118%;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+@utility display {
+  font-weight: 840;
+  font-stretch: 118%;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+
+.name-word {
+  display: inline-block;
+}
+
+/* Dots around the mouse. Without a mouse they stay hidden. */
+.spotlight {
+  inset: -3rem -2rem;
+  background: radial-gradient(circle, #ffffff70 1px, transparent 1.5px) 0 0 / 22px 22px;
+  mask-image: radial-gradient(
+    15rem circle at var(--x, -100rem) var(--y, -100rem),
+    #000,
+    transparent
+  );
+}
+
+@media (hover: none) {
+  .spotlight {
+    display: none;
+  }
+}
+
+.site-header {
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.nav-link {
+  color: var(--muted);
+  background: linear-gradient(currentColor 0 0) 0 calc(100% - 0.4rem) / 0 2px no-repeat;
+  transition:
+    color 0.25s,
+    background-size 0.25s;
+}
+
+.nav-link:is(:hover, [aria-current]) {
+  color: var(--foreground);
+  background-size: 100% 2px;
+}
+
+/* Light from the timeline bars: Cognizant from the left, the cafe and Scalibo from the right. */
+.bar-light {
+  position: absolute;
+  inset: 0 calc(50% - 50vw) -9rem;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 65%, transparent);
+  background:
+    radial-gradient(38rem 15rem at 28% 58%, #5b96ff2b, transparent 70%),
+    radial-gradient(26rem 13rem at 74% 68%, #ff8f4524, transparent 70%),
+    radial-gradient(20rem 13rem at 88% 84%, #3ddc9726, transparent 70%);
+}
+
+.timeline-bar {
+  isolation: isolate;
+  color: var(--ink);
+  /* Small notches along the bottom edge mark every quarter of a year. */
+  background:
+    repeating-linear-gradient(
+        90deg,
+        transparent 0 calc(var(--quarter) - 1.5px),
+        color-mix(in srgb, var(--ink) 45%, transparent) calc(var(--quarter) - 1.5px) var(--quarter)
+      )
+      bottom / 100% 6px no-repeat,
+    linear-gradient(180deg, color-mix(in oklab, var(--bar) 82%, white), var(--bar) 60%);
+  transition:
+    opacity 0.25s,
+    translate 0.25s,
+    box-shadow 0.25s;
+}
+
+/* Finished work is hatched, like a stamp on a closed file. */
+.timeline-closed {
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--bar) 0 9px,
+    color-mix(in oklab, var(--bar) 80%, #0c0d10) 9px 18px
+  );
+}
+
+.timeline-bar:is(:hover, :focus-visible) {
+  translate: 0 -3px;
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--bar) 55%, transparent);
+}
+
+.timeline:has(a:is(:hover, :focus-visible)) .timeline-bar:not(:hover, :focus-visible) {
+  opacity: 0.3;
+}
+
+/* Career: each step stands higher and brighter than the one before it.
+   On phones the steps grow sideways. */
+.step-block {
+  position: relative;
+  width: calc(78% + 22% * var(--level));
+  background: color-mix(in oklab, var(--bar) calc(26% + 36% * var(--level)), var(--background));
+}
+
+li:last-child > .step-block {
+  color: #0c0d10;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--bar) 82%, white), var(--bar) 3rem);
+}
+
+@media (min-width: 48rem) {
+  .step-block {
+    width: 100%;
+    min-height: calc(3.75rem + 8.5rem * var(--level));
+  }
+}
+
+.career-step {
+  transition:
+    opacity 0.3s,
+    translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.career-step .step-block {
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+}
+
+/* Pointing at a step raises it and fills it with the full colour. The others step back. */
+@media (hover: hover) {
+  .career:has(.career-step:hover) .career-step:not(:hover) {
+    opacity: 0.38;
+  }
+
+  .career-step:hover {
+    translate: 0 -6px;
+  }
+
+  .career-step:hover .step-block {
+    color: #0c0d10;
+    background-color: var(--bar);
+    box-shadow: 0 14px 40px color-mix(in srgb, var(--bar) 45%, transparent);
+  }
+}
+
+/* Businesses: a dark tint. The full colour spreads out from the picture. */
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--bar) 17%, var(--background));
+  transition:
+    color 0.3s,
+    translate 0.3s,
+    box-shadow 0.3s;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bar);
+  clip-path: circle(0 at 82% 45%);
+  transition: clip-path 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.panel :is(.panel-name, .panel-art) {
+  color: color-mix(in oklab, var(--bar) 88%, white);
+  transition: color 0.3s;
+}
+
+.panel-closed :is(.panel-name, .panel-art) {
+  color: #b9c0cb;
+}
+
+.panel .panel-quiet {
+  color: var(--muted);
+  transition: color 0.3s;
+}
+
+.panel:is(:hover, :target) {
+  color: var(--ink);
+  translate: 0 -4px;
+  box-shadow: 0 16px 44px color-mix(in srgb, var(--bar) 32%, transparent);
+}
+
+.panel:is(:hover, :target)::before {
+  clip-path: circle(150% at 82% 45%);
+}
+
+.panel:is(:hover, :target) :is(.panel-name, .panel-art, .panel-quiet) {
+  color: inherit;
+}
+
+.art-solid,
+.art-traveller {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The traveller waits at the end of the route: that trip is over. */
+.art-traveller {
+  offset-distance: 100%;
+}
+
+/* The skill path: one line, one skill per step. It runs down the page on phones and tablets. */
+.path-line {
+  margin-top: 2rem;
+}
+
+.path-stop {
+  position: relative;
+  padding: 0 0 0.5rem 2.25rem;
+  /* The part of the line that is still ahead. */
+  --ahead: linear-gradient(color-mix(in oklab, var(--bar) 28%, var(--background)) 0 0);
+  background: var(--ahead) 0.4rem 0 / 3px 100% no-repeat;
+}
+
+/* The line, */
+.path-stop::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0.4rem;
+  width: 3px;
+  background: var(--bar);
+}
+
+/* and the dot of each skill on it. */
+.path-skill::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.65rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--background);
+  border: 4px solid var(--bar);
+  pointer-events: none;
+  transition:
+    background-color 0.25s,
+    box-shadow 0.25s,
+    scale 0.25s;
+}
+
+/* The selected skill has a filled, glowing dot. */
+.path-skill:has(summary:hover)::after,
+.path-skill:has(details[open])::after {
+  background: var(--bar);
+}
+
+.path-skill:has(details[open])::after {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--bar) 28%, transparent);
+}
+
+/* Pointing at a skill shows the way to it: its dot grows and the steps after it fade. */
+@media (hover: hover) {
+  .path-stop {
+    transition: filter 0.3s;
+  }
+
+  .path-skill:has(summary:hover) ~ .path-stop:not(:has(details[open])) {
+    filter: brightness(0.38);
+  }
+
+  .path-skill:has(summary:hover)::after {
+    scale: 1.45;
+    box-shadow: 0 0 1.4rem 0.2rem color-mix(in srgb, var(--bar) 60%, transparent);
+  }
+}
+
+.path-card summary {
+  /* Reaches left over the dot, so the dot can be selected too. */
+  margin-left: -2.25rem;
+  padding: 0.55rem 0 0.55rem 2.25rem;
+  list-style: none;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.path-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.path-card summary:hover,
+.path-card[open] summary {
+  color: var(--bar);
+}
+
+.path-more {
+  padding-bottom: 1rem;
+}
+
+
+.path-end::before {
+  top: 2rem;
+}
+
+.path-next {
+  background: none;
+}
+
+.path-next::before {
+  content: none;
+}
+
+.path-link {
+  display: block;
+}
+
+.path-sign {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1rem;
+  margin-left: -2.25rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.25rem;
+  color: #0c0d10;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--bar) 82%, white), var(--bar) 60%);
+}
+
+.path-sign-text {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.path-next .path-sign {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--bar) 24%, var(--background));
+}
+
+
+@media (max-width: 63.99rem) {
+  .path-end {
+    padding-block: 0.75rem;
+  }
+
+  .path-end:first-child {
+    padding-top: 0;
+  }
+}
+
+/* On wide screens the line snakes: left to right, a turn, right to left, a turn, left to right. */
+@media (min-width: 64rem) {
+  .path-line {
+    --height: 9.5rem;
+    --middle: 2.25rem;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-auto-rows: var(--height);
+    margin-top: 2.5rem;
+  }
+
+  .path-stop {
+    grid-area: var(--row) / var(--column);
+    padding: 0;
+    background: none;
+  }
+
+  /* The end fills what is left of the last row, so the line always finishes on the right. */
+  .path-next {
+    grid-column-end: -1;
+  }
+
+  /* The line to the next stop: once dim, for the way ahead, and once bright on top of it. */
+  .path-stop::before,
+  .path-link {
+    position: absolute;
+    inset: calc(var(--middle) - 1.5px) auto auto 50%;
+    width: 100%;
+    height: 3px;
+    background: var(--bar);
+  }
+
+  .path-link {
+    --faint: color-mix(in srgb, var(--bar) 28%, transparent);
+    background: var(--faint);
+  }
+
+  .path-left::before,
+  .path-left .path-link {
+    left: -50%;
+  }
+
+  :is(.path-turn-right, .path-turn-left)::before,
+  :is(.path-turn-right, .path-turn-left) .path-link {
+    width: 50%;
+    height: calc(var(--height) + 3px);
+    background: none;
+    border: 3px solid var(--faint, var(--bar));
+  }
+
+  .path-turn-right::before,
+  .path-turn-right .path-link {
+    border-left: 0;
+    border-radius: 0 2.25rem 2.25rem 0;
+  }
+
+  .path-turn-left::before,
+  .path-turn-left .path-link {
+    left: 0;
+    border-right: 0;
+    border-radius: 2.25rem 0 0 2.25rem;
+  }
+
+  .path-skill::after {
+    left: calc(50% - 0.5rem);
+    top: calc(var(--middle) - 0.5rem);
+  }
+
+  .path-card {
+    position: absolute;
+    inset: 0 0.65rem auto;
+    text-align: center;
+  }
+
+  .path-card summary {
+    margin: 0;
+    padding: calc(var(--middle) + 0.9rem) 0 0.25rem;
+    font-size: 0.9rem;
+  }
+
+  /* The description opens on top of the line, so nothing moves. */
+  .path-stop:has(details[open]) {
+    z-index: 2;
+  }
+
+  .path-more {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 15rem;
+    margin-left: -7.5rem;
+    padding: 0.9rem 1rem;
+    text-align: left;
+    border-radius: 0.25rem;
+    border-top: 3px solid var(--bar);
+    background: #20232b;
+    box-shadow: 0 18px 44px #000000b3;
+  }
+
+  .path-first .path-more {
+    left: 0;
+    margin-left: 0;
+  }
+
+  .path-last .path-more {
+    left: auto;
+    right: 0;
+  }
+
+  .path-sign {
+    --tip: 0.8rem;
+    position: absolute;
+    top: var(--middle);
+    left: 0;
+    width: calc(100% - 0.25rem);
+    min-height: 4rem;
+    flex-flow: column;
+    justify-content: center;
+    align-items: flex-start;
+    margin: 0;
+    padding: 0.4rem 1.1rem 0.4rem 0.75rem;
+    border-radius: 0.25rem 0 0 0.25rem;
+    translate: 0 -50%;
+    clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+  }
+
+  .path-sign-text {
+    font-size: 0.95rem;
+  }
+}
+
+/* Contact: soft light behind, and a coloured line under each detail. No boxes. */
+.contact::before {
+  content: "";
+  position: absolute;
+  inset: -4rem calc(50% - 50vw) -9rem;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 45%, #000 55%, transparent);
+  background:
+    radial-gradient(34rem 13rem at 18% 55%, color-mix(in srgb, #5b96ff 17%, transparent), transparent 70%),
+    radial-gradient(34rem 13rem at 50% 62%, color-mix(in srgb, #ff8f45 12%, transparent), transparent 70%),
+    radial-gradient(34rem 13rem at 82% 55%, color-mix(in srgb, #3ddc97 13%, transparent), transparent 70%);
+}
+
+.contact-link {
+  position: relative;
+  padding-bottom: 0.9rem;
+  transition:
+    opacity 0.3s,
+    translate 0.3s,
+    color 0.3s;
+}
+
+.contact-link::before,
+.contact-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.35rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--bar);
+  transition: box-shadow 0.3s;
+}
+
+.contact-link::after {
+  background: linear-gradient(90deg, transparent, #ffffff, transparent) no-repeat -5rem 0 / 5rem 100%;
+}
+
+.contact-link:is(:hover, :focus-visible) {
+  color: var(--bar);
+  translate: 0 -4px;
+}
+
+.contact-link:is(:hover, :focus-visible)::before {
+  box-shadow: 0 0 1.4rem 0.15rem var(--bar);
+}
+
+@media (hover: hover) {
+  .contact ul:has(a:hover) a:not(:hover) {
+    opacity: 0.4;
+  }
+}
+
+.now-line {
+  border-left: 2px solid var(--foreground);
+  box-shadow: 0 0 14px var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-bar,
+  .career-step,
+  .panel,
+  .panel::before {
+    transition: none;
+  }
+
+  .timeline-bar:is(:hover, :focus-visible),
+  .panel:is(:hover, :target),
+  .career-step:hover,
+  .contact-link:is(:hover, :focus-visible) {
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .name-word {
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .timeline-bar {
+    animation: draw 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--delay) backwards;
+  }
+
+  /* Work that is still running has light moving through its bar. */
+  .timeline-live::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 35%, #ffffff59 50%, transparent 65%) no-repeat;
+    background-size: 14rem 100%;
+    animation: shine 5s linear calc(var(--delay) + 1.2s) infinite backwards;
+  }
+
+  .now-line {
+    animation: fade 0.6s 1.2s backwards;
+  }
+
+  .bar-light {
+    animation:
+      fade 1.6s 0.5s backwards,
+      breathe 9s ease-in-out 2s infinite alternate;
+  }
+
+  /* A spark runs along the edge of each step, */
+  .step-block::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 3px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, #ffffff 85%, transparent) no-repeat;
+    background-size: 5rem 100%;
+    background-position: -5rem 0;
+    filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px var(--bar));
+    animation: spark 7s linear calc(1s + 2.4s * var(--level)) infinite backwards;
+  }
+
+  /* and the step lights up behind it. */
+  .step-block::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, #ffffff73, transparent 80%);
+    opacity: 0;
+    animation: climb 7s linear calc(1s + 2.4s * var(--level)) infinite;
+  }
+
+  /* The top step answers with a burst when the spark arrives. */
+  .career-step:last-child .step-block::after {
+    animation-name: arrive;
+  }
+
+  /* Pictures of running businesses keep moving. The closed one replays its trip on hover. */
+  .panel-live .art-steam {
+    stroke-dasharray: 30 60;
+    animation: steam 2.8s linear infinite;
+  }
+
+  .panel-live .art-steam:nth-of-type(odd) {
+    animation-delay: -1.4s;
+  }
+
+  .panel-live .art-scan {
+    animation: scan 2.6s ease-in-out infinite alternate;
+  }
+
+  .panel-closed:is(:hover, :target) .art-traveller {
+    animation: travel 2.4s ease-in-out;
+  }
+
+  /* Cards rise as they scroll into view, in browsers that support it. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+
+    .section-title {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+
+    /* Each step lights up as you reach it, and the line fills in behind you. */
+    .path-stop {
+      view-timeline: --stop block;
+    }
+
+    .path-stop::before,
+    .path-skill::after,
+    .path-card,
+    .path-sign {
+      animation: light-up linear both;
+      animation-timeline: --stop;
+      animation-range: cover 8% cover 30%;
+    }
+
+    .path-stop::before {
+      animation-name: grow-down;
+      animation-range: cover 15% cover 55%;
+    }
+
+    .path-skill::after {
+      animation:
+        light-up linear both,
+        run 9s linear var(--when) infinite;
+      animation-timeline: --stop, auto;
+      animation-range:
+        cover 8% cover 30%,
+        normal;
+    }
+
+    .step-block {
+      animation: grow-across linear backwards;
+      animation-timeline: view();
+      animation-range: entry 20% cover 24%;
+    }
+
+    .site-header::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      transform-origin: left;
+      background: linear-gradient(90deg, #5b96ff, #ff8f45, #3ddc97);
+      animation: progress linear;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* On wide screens the name also stretches out as it arrives. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 40rem) {
+  .name-word {
+    animation-name: stretch;
+    animation-duration: 0.9s;
+  }
+
+  .section-title {
+    animation-name: stretch;
+  }
+}
+
+/* Side by side, the steps grow up from the ground, the lowest first. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  .step-block {
+    animation-name: grow-up;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+@keyframes stretch {
+  from {
+    opacity: 0;
+    font-stretch: 62%;
+    transform: translateY(22px);
+  }
+}
+
+/* A light runs along the whole line, turns included, again and again. It takes 0.32 seconds from one
+   stop to the next. Each dot and name answers as it passes, and the end lights up when it arrives. */
+@property --turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .path-stop {
+    --when: calc(1s + 0.32s * var(--step));
+  }
+
+  .path-link::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0.4rem;
+    width: 3px;
+    pointer-events: none;
+    background: linear-gradient(transparent, #ffffff) no-repeat 0 -4rem / 100% 4rem;
+    animation: light-down 9s linear var(--when) infinite;
+  }
+
+  .path-skill::after {
+    animation: run 9s linear var(--when) infinite;
+  }
+
+  .path-card h4 {
+    animation: answer 9s linear var(--when) infinite;
+  }
+
+  .path-next {
+    isolation: isolate;
+  }
+
+  .path-next::after {
+    content: "";
+    position: absolute;
+    inset: -1.5rem;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--bar) 75%, transparent), transparent);
+    opacity: 0;
+    animation: welcome 9s linear var(--when) infinite;
+  }
+
+  .path-next .path-sign::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent, #ffffff80, transparent) no-repeat -10rem 0 / 10rem 100%;
+    animation: sweep 9s linear var(--when) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  .path-link::after {
+    inset: 0;
+    width: auto;
+    background: linear-gradient(90deg, transparent, #ffffff) no-repeat -5rem 0 / 5rem 100%;
+    filter: drop-shadow(0 0 5px #ffffff) drop-shadow(0 0 10px var(--bar));
+    animation-name: light-right;
+  }
+
+  .path-left .path-link::after {
+    background-image: linear-gradient(270deg, transparent, #ffffff);
+    animation-name: light-left;
+  }
+
+  /* In a turn, the light is a slice that swings around the middle of the turn. */
+  :is(.path-turn-right, .path-turn-left) .path-link::after {
+    border: 3px solid #ffffff;
+    background: none;
+    filter: none;
+    animation-name: light-turn;
+  }
+
+  .path-turn-right .path-link::after {
+    inset: -3px -3px -3px 0;
+    border-left: 0;
+    border-radius: inherit;
+    mask: conic-gradient(from calc(var(--turn) - 50deg) at 0 50%, transparent, #000 50deg, transparent 50deg)
+      border-box;
+  }
+
+  .path-turn-left .path-link::after {
+    inset: -3px 0 -3px -3px;
+    border-right: 0;
+    border-radius: inherit;
+    mask: conic-gradient(from calc(-1 * var(--turn)) at 100% 50%, #000, transparent 50deg) border-box;
+  }
+
+  .path-next::after {
+    inset: -0.75rem -2rem auto;
+    height: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact::before {
+    animation: breathe 7s ease-in-out infinite alternate;
+  }
+
+  /* A light passes along the three lines, one after another. */
+  .contact-link::after {
+    animation: contact-light 5s linear calc(0.7s * var(--step)) infinite;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* The details arrive one after another, then their lines are drawn. In pixels, because this is the
+       end of the page and there is little left to scroll. */
+    .contact-link {
+      --from: calc(0.6rem + 1.4rem * var(--step));
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: cover var(--from) cover calc(var(--from) + 4rem);
+    }
+
+    .contact-link::before {
+      animation: grow-across linear backwards;
+      animation-timeline: view();
+      animation-range: cover var(--from) cover calc(var(--from) + 1.5rem);
+    }
+  }
+}
+
+@keyframes contact-light {
+  18%,
+  to {
+    background-position: calc(100% + 5rem) 0;
+  }
+}
+
+@keyframes light-down {
+  5.6%,
+  to {
+    background-position: 0 calc(100% + 4rem);
+  }
+}
+
+@keyframes light-right {
+  5.4%,
+  to {
+    background-position: calc(100% + 5rem) 0;
+  }
+}
+
+@keyframes light-left {
+  from {
+    background-position: calc(100% + 5rem) 0;
+  }
+  5.4%,
+  to {
+    background-position: -5rem 0;
+  }
+}
+
+@keyframes light-turn {
+  4.5%,
+  to {
+    --turn: 230deg;
+  }
+}
+
+@keyframes answer {
+  2% {
+    color: var(--bar);
+    text-shadow: 0 0 1.2rem var(--bar);
+  }
+  14% {
+    text-shadow: 0 0 1.2rem transparent;
+  }
+  30% {
+    color: var(--foreground);
+  }
+}
+
+@keyframes welcome {
+  5% {
+    opacity: 1;
+  }
+  28%,
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  12%,
+  to {
+    background-position: calc(100% + 10rem) 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .path-card[open] .path-more {
+    animation: open-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .path-skill:has(details[open])::after,
+  .path-skill:has(summary:hover)::after,
+  .path-card:is([open], :has(summary:hover)) h4 {
+    animation: none;
+  }
+
+  /* A step that is still ahead becomes fully bright when it is selected. */
+  .path-stop > .path-card[open] {
+    animation: none;
+  }
+}
+
+@keyframes open-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* On wide screens the line is drawn from stop to stop while the section scrolls into view. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  @supports (animation-timeline: view()) {
+    .path-line {
+      view-timeline: --path block;
+    }
+
+    .path-stop {
+      view-timeline: none;
+      --start: calc(9% + 31% * var(--at));
+    }
+
+    .path-stop::before,
+    .path-skill::after,
+    .path-card,
+    .path-sign {
+      animation-timeline: --path;
+      animation-range: cover calc(var(--start) - 3%) cover var(--start);
+    }
+
+    .path-stop::before {
+      animation-name: grow-across;
+      animation-range: cover var(--start) cover calc(var(--start) + 1.6%);
+    }
+
+    .path-left::before {
+      animation-name: grow-back;
+    }
+
+    :is(.path-turn-right, .path-turn-left)::before {
+      animation-name: grow-down;
+    }
+
+    .path-skill::after {
+      animation:
+        light-up linear both,
+        run 9s linear var(--when) infinite;
+      animation-timeline: --path, auto;
+      animation-range:
+        cover calc(var(--start) - 3%) cover var(--start),
+        normal;
+    }
+  }
+}
+
+@keyframes run {
+  4% {
+    background: var(--bar);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--bar) 35%, transparent);
+  }
+  14%,
+  100% {
+    background: var(--background);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes grow-back {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0.4;
+  }
+}
+
+@keyframes grow-down {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes climb {
+  5% {
+    opacity: 1;
+  }
+  18%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Each run takes 0.6 seconds, which is when the next step starts. */
+@keyframes spark {
+  from {
+    background-position: -5rem 0;
+  }
+  8.6%,
+  100% {
+    background-position: calc(100% + 5rem) 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--bar) 70%, transparent);
+  }
+  7% {
+    opacity: 1;
+  }
+  24%,
+  100% {
+    opacity: 0;
+    box-shadow: 0 0 60px 26px transparent;
+  }
+}
+
+@keyframes grow-up {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes grow-across {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes steam {
+  from {
+    stroke-dashoffset: 30;
+  }
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+
+@keyframes scan {
+  to {
+    transform: translateY(112px);
+  }
+}
+
+@keyframes travel {
+  from {
+    offset-distance: 0%;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The negative left edge keeps names that sit beside a short bar visible. */
+@keyframes draw {
+  from {
+    clip-path: inset(-3rem 100% -3rem -12rem);
+  }
+  to {
+    clip-path: inset(-3rem -3rem -3rem -12rem);
+  }
+}
+
+@keyframes shine {
+  from {
+    background-position: -14rem 0;
+  }
+  45%,
+  to {
+    background-position: calc(100% + 14rem) 0;
+  }
+}
